@@ -15,109 +15,127 @@ export const menu = {
       nombre: "Roger Especial", 
       categoria: "Carnes", 
       tipo: "estandar", 
-      ingredientes: "Champiñón, peperoni, chorizo, salami, cebolla, pimiento verde y jamón" 
+      ingredientes: "Champiñón, peperoni, chorizo, salami, cebolla, pimiento verde y jamón",
+      imagen: "/Roger.webp" 
     },
     { 
       nombre: "Carnes Frías", 
       categoria: "Carnes", 
       tipo: "estandar", 
-      ingredientes: "Pierna, salchicha, salami, jamón y peperoni" 
+      ingredientes: "Pierna, salchicha, salami, jamón y peperoni",
+      imagen: "/carnes_frias.webp"
     },
     { 
       nombre: "Mexicana", 
       categoria: "Carnes", 
       tipo: "estandar", 
-      ingredientes: "Pierna, pollo, jalapeños y aguacate" 
+      ingredientes: "Pierna, pollo, jalapeños y aguacate",
+      imagen: "/mexicana.webp"
     },
     { 
       nombre: "Cubana", 
       categoria: "Carnes", 
       tipo: "estandar", 
-      ingredientes: "Pierna, atún, jalapeños, jitomate, tocino y aguacate" 
+      ingredientes: "Pierna, atún, jalapeños, jitomate, tocino y aguacate",
+      imagen: "/cubana.webp" 
     },
     { 
       nombre: "Hawaiana Tradicional", 
       categoria: "Tropical", 
       tipo: "estandar", 
-      ingredientes: "Jamón, piña y tocino" 
+      ingredientes: "Jamón, piña y tocino",
+      imagen: "/HAWAIANA_TRADICIONAL.webp" 
     },
     { 
       nombre: "Hawaiana Especial", 
       categoria: "Tropical", 
       tipo: "estandar", 
-      ingredientes: "Jamón, piña, cereza y durazno" 
+      ingredientes: "Jamón, piña, cereza y durazno",
+      imagen: "/Hawaiana Especial.webp"
     },
     { 
       nombre: "Al Pastor Normal", 
       categoria: "Tropical", 
       tipo: "estandar", 
-      ingredientes: "Jamón, piña y chorizo" 
+      ingredientes: "Jamón, piña y chorizo",
+      imagen: "/pastor.webp"
     },
     { 
       nombre: "Vegetariana", 
       categoria: "Vegetales", 
       tipo: "estandar", 
-      ingredientes: "Champiñones, cebolla, pimiento verde y aceitunas" 
+      ingredientes: "Champiñones, cebolla, pimiento verde y aceitunas",
+      imagen: "/vegenariana.webp" 
     },
     { 
       nombre: "Campestre", 
       categoria: "Vegetales", 
       tipo: "estandar", 
-      ingredientes: "Elote, cebolla, jalapeños y pollo" 
+      ingredientes: "Elote, cebolla, jalapeños y pollo",
+      imagen: "/campestre.webp" 
     },
     { 
       nombre: "Ranchera", 
       categoria: "Picositas", 
       tipo: "estandar", 
-      ingredientes: "Frijoles, rajas y chorizo" 
+      ingredientes: "Frijoles, rajas y chorizo",
+      imagen: "/ranchera1.webp" 
     },
-    { 
+    {
       nombre: "Al Pastor Especial", 
       categoria: "Picositas", 
       tipo: "estandar", 
-      ingredientes: "Carne al pastor, piña, chipotle y cebolla" 
+      ingredientes: "Carne al pastor, piña, chipotle y cebolla",
+      imagen: "/pastor especial.webp"
     },
     { 
       nombre: "Chipotluda", 
       categoria: "Picositas", 
       tipo: "estandar", 
-      ingredientes: "Pollo, cebolla, chipotle y ajonjolí" 
+      ingredientes: "Pollo, cebolla, chipotle y ajonjolí",
+      imagen: "/Chipotlud.webp"
     },
     { 
       nombre: "Clásica", 
       categoria: "Clasicas", 
       tipo: "estandar", 
-      ingredientes: "Champiñones, peperoni y pimiento verde" 
+      ingredientes: "Champiñones, peperoni y pimiento verde", 
+      imagen: "/clasica.webp"
     },
     { 
       nombre: "Atún Especial", 
       categoria: "Clasicas", 
       tipo: "estandar", 
-      ingredientes: "Atún, champiñones y aguacate" 
+      ingredientes: "Atún, champiñones y aguacate",
+      imagen: "/atun_especial.webp"
     },
     { 
       nombre: "Mafiosa", 
       categoria: "Clasicas", 
       tipo: "estandar", 
-      ingredientes: "Champiñón, salami, atún y aguacate" 
+      ingredientes: "Champiñón, salami, atún y aguacate",
+      imagen: "/MAFIOSA.webp"
     },
     { 
       nombre: "Combinada", 
       categoria: "Clasicas", 
       tipo: "estandar", 
-      ingredientes: "Champiñón, chorizo, salami, cebolla, pimiento verde y jamón" 
+      ingredientes: "Champiñón, chorizo, salami, cebolla, pimiento verde y jamón",
+      imagen: "/combinada (2).webp"
     },
     { 
       nombre: "Tropical (Camarón)", 
       categoria: "Mariscos", 
       tipo: "tropical", 
-      ingredientes: "Camarón y piña" 
+      ingredientes: "Camarón y piña",
+      imagen: "/Tropical (Camarón).webp"
     },
     { 
       nombre: "Marinera (Mixta)", 
       categoria: "Mariscos", 
       tipo: "marinera", 
-      ingredientes: "Camarón, mejillón, pulpo, calamar, atún, aceituna y cebolla" 
+      ingredientes: "Camarón, mejillón, pulpo, calamar, atún, aceituna y cebolla",
+      imagen: "/Marinera (Mixta).webp"
     }
   ],
 

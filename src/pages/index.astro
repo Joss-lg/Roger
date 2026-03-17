@@ -6,13 +6,46 @@ import Toast from '../components/Toast.astro';
 import FlavorGallery from '../components/FlavorGallery.astro';
 import Especialidades from '../components/Especialidades.astro';
 
-// Precios BASE (Estándar) para visualización inicial
 const tamaños = [
-  { nombre: "Chica", precio: 180, icon: "🍕" },
-  { nombre: "Mediana", precio: 265, icon: "🍕" },
-  { nombre: "Grande", precio: 335, icon: "🍕" },
-  { nombre: "Familiar", precio: 395, icon: "🍕" }
+  { 
+    nombre: "Chica", 
+    desc: "Personal",
+    precio: 180,
+    sizeClass: "w-16 h-16",
+    floatClass: "animate-pizza-float-1"
+  },
+  { 
+    nombre: "Mediana", 
+    desc: "Para 2",
+    precio: 265, 
+    sizeClass: "w-20 h-20",
+    floatClass: "animate-pizza-float-2"
+  },
+  { 
+    nombre: "Grande", 
+    desc: "Para 3-4",
+    precio: 335, 
+    sizeClass: "w-28 h-28",
+    floatClass: "animate-pizza-float-3"
+  },
+  { 
+    nombre: "Familiar", 
+    desc: "Para 5+",
+    precio: 395, 
+    sizeClass: "w-32 h-32",
+    floatClass: "animate-pizza-float-4"
+  }
 ];
+
+const pizzaSvg = `<svg viewBox="0 0 24 24" class="w-full h-full relative z-20 transition-all duration-[800ms] cubic-bezier(0.19, 1, 0.22, 1) group-hover:rotate-[20deg] group-hover:-translate-y-4 drop-shadow-[0_8px_12px_rgba(245,158,11,0.15)] group-hover:drop-shadow-[0_30px_30px_rgba(245,158,11,0.5)]">
+  <circle cx="12" cy="12" r="11" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <circle cx="12" cy="12" r="8.5" fill="#fde68a" />
+  <path d="M12 3.5v17 M3.5 12h17 M6 6l12 12 M6 18L18 6" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="8" cy="7" r="1.5" fill="#ef4444" opacity="0.9"/>
+  <circle cx="15" cy="8" r="1.5" fill="#ef4444" opacity="0.9"/>
+  <circle cx="9" cy="16" r="1.5" fill="#ef4444" opacity="0.9"/>
+  <circle cx="16" cy="15" r="1.5" fill="#ef4444" opacity="0.9"/>
+</svg>`;
 
 const categorias = ["Todos", "Carnes", "Tropical", "Picositas", "Vegetales", "Clasicas", "Mariscos"];
 ---
@@ -22,100 +55,184 @@ const categorias = ["Todos", "Carnes", "Tropical", "Picositas", "Vegetales", "Cl
   <OrderModal />
   <Toast /> 
   
-  <main class="bg-[#f8f9fa] text-zinc-800 pt-24 min-h-screen font-sans selection:bg-roger-green selection:text-white">
+  <div id="splash-screen" class="fixed inset-0 z-[99999] bg-[#0c0c0e] flex flex-col items-center justify-center transition-all duration-[800ms] ease-in-out">
+    <div class="animate-pulse-glow text-center transform transition-transform duration-[800ms] relative">
+      <div class="absolute inset-0 bg-[#16a34a] blur-[100px] opacity-20 rounded-full"></div>
+      <h1 class="text-6xl md:text-8xl font-black italic tracking-tighter uppercase text-white relative z-10">
+        Roger <span class="text-[#16a34a]">Pizzas</span>
+      </h1>
+      <div class="w-16 h-1 bg-[#16a34a] mx-auto mt-6 rounded-full shadow-[0_0_15px_rgba(22,163,74,0.8)]"></div>
+    </div>
+  </div>
 
-    <section id="builder" class="py-20 relative overflow-hidden">
-      <div class="absolute top-0 left-0 w-full h-full -z-10 opacity-40">
-        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-roger-green/10 rounded-full blur-[120px]"></div>
-        <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-orange-400/10 rounded-full blur-[120px]"></div>
+  <script is:inline>
+    document.documentElement.style.overflow = 'hidden';
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash-screen');
+        if (splash) {
+          splash.style.opacity = '0';
+          splash.style.pointerEvents = 'none';
+          splash.firstElementChild.style.transform = 'scale(1.1)';
+          setTimeout(() => {
+            splash.remove();
+            document.documentElement.style.overflow = '';
+          }, 800);
+        }
+      }, 1000); 
+    });
+    // --- MAGIA VIP: Vibración Táctil en Celulares ---
+  document.body.addEventListener('click', (e) => {
+    // Detectamos si el usuario tocó un botón importante
+    const botonImportante = e.target.closest('#add-combo-to-cart, #add-super-promo, .open-stations-btn, #floating-cart-btn, #esp-confirm');
+    
+    // Si tocó un botón y el celular soporta vibración...
+    if (botonImportante && navigator.vibrate) {
+      navigator.vibrate(40); // Hace vibrar el teléfono por 40 milisegundos (toque premium)
+    }
+  });
+  </script>
+
+  <style is:global>
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.02); filter: brightness(1.2); }
+    }
+    .animate-pulse-glow {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+  </style>
+
+  <main class="bg-[#f8f9fa] text-zinc-800 pt-24 min-h-screen font-sans selection:bg-roger-green selection:text-white overflow-x-hidden">
+
+<section id="builder" class="pt-20 pb-32 relative">
+      <div class="absolute top-0 left-0 w-full h-full -z-10 opacity-30">
+        <div class="absolute top-[-15%] left-[-10%] w-[50%] h-[50%] bg-[#16a34a]/10 rounded-full blur-[140px]"></div>
+        <div class="absolute bottom-[-15%] right-[-10%] w-[50%] h-[50%] bg-orange-400/10 rounded-full blur-[140px]"></div>
       </div>
 
-      <div class="container mx-auto px-6">
-        <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8 animate-slide-up">
-          <div class="text-left">
-            <span class="inline-block px-4 py-1.5 mb-4 text-[10px] font-bold tracking-[0.4em] uppercase bg-roger-green/10 text-roger-green rounded-full">
-              Configurador Exclusivo
-            </span>
-            <h2 class="text-5xl md:text-7xl font-black text-zinc-900 tracking-tight leading-none">
-              Crea tu <span class="text-roger-green italic font-serif">Obra Maestra</span>
+      <div class="container mx-auto px-4 md:px-6">
+        
+        <div class="flex flex-col md:flex-row justify-between items-center md:items-end mb-12 md:mb-16 gap-8 animate-premium-slide-down">
+          
+          <div class="text-center md:text-left w-full md:w-auto flex flex-col items-center md:items-start">
+            <h2 class="text-4xl sm:text-5xl md:text-7xl font-black text-zinc-900 tracking-tight leading-none">
+              Crea tu <br class="hidden md:block"/><span class="text-[#16a34a] italic font-serif">Obra Maestra</span>
             </h2>
           </div>
 
-          <div class="flex flex-col items-end gap-3">
-            <p class="text-[9px] font-black uppercase tracking-[0.3em] text-zinc-400 mr-4">Modalidad de Pedido</p>
-            <div class="relative bg-white border border-zinc-200 p-1.5 rounded-full flex items-center w-72 h-16 shadow-xl shadow-zinc-200/50">
-              <div id="mode-slider" class="absolute top-1.5 left-1.5 w-[calc(50%-6px)] h-[calc(100%-12px)] bg-zinc-900 rounded-full transition-all duration-500 cubic-bezier(0.34, 1.56, 0.64, 1) shadow-lg shadow-zinc-900/40"></div>
+          <div class="flex flex-col items-center md:items-end gap-3 group w-full md:w-auto">
+            <p class="text-[8px] md:text-[9px] font-black uppercase tracking-[0.3em] text-zinc-400 group-hover:text-[#16a34a] transition-colors">Modalidad de Pedido</p>
+            <div class="relative bg-white border border-zinc-100 p-1.5 rounded-full flex items-center w-full max-w-[280px] md:w-72 h-14 md:h-16 shadow-lg shadow-zinc-100/50 hover:shadow-[#16a34a]/10 transition-shadow duration-500">
+              <div id="mode-slider" class="absolute top-1.5 left-[6px] w-[calc(50%-6px)] h-[calc(100%-12px)] bg-zinc-900 rounded-full transition-all duration-500 cubic-bezier(0.19, 1, 0.22, 1) shadow-[0_4px_15px_rgba(0,0,0,0.2)]"></div>
               
-              <button id="btn-promo" class="relative z-10 w-1/2 text-[10px] font-black uppercase tracking-widest text-white transition-colors duration-500 flex items-center justify-center gap-2">
-                Combo 2x1 🔥
+              <button id="btn-promo" class="relative z-10 w-1/2 text-[9px] md:text-[10px] font-black uppercase tracking-widest text-white transition-colors duration-500 flex items-center justify-center gap-2">
+                Combo 2x1 
               </button>
-              <button id="btn-single" class="relative z-10 w-1/2 text-[10px] font-black uppercase tracking-widest text-zinc-400 transition-colors duration-500 flex items-center justify-center gap-2">
-                Individual 🍕
+              <button id="btn-single" class="relative z-10 w-1/2 text-[9px] md:text-[10px] font-black uppercase tracking-widest text-zinc-400 transition-colors duration-500 flex items-center justify-center gap-2">
+                Individual 
               </button>
             </div>
           </div>
+
         </div>
 
-        <div class="max-w-5xl mx-auto">
-          
-          <div id="step-1" class="animate-fade-in-up">
+        <div class="max-w-5xl mx-auto relative">
+          <div id="step-1" class="w-full transition-all duration-700 cubic-bezier(0.19, 1, 0.22, 1)">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {tamaños.map((tam) => (
+            {tamaños.map((tam, index) => (
               <button 
-                class="size-select group relative overflow-hidden bg-white p-8 rounded-[2.5rem] border border-zinc-200/60 shadow-sm hover:shadow-2xl hover:border-roger-green hover:-translate-y-2 transition-all duration-500"
-                data-size={tam.nombre}
-                data-base-price={tam.precio}
+                class="size-select group relative w-full p-[2px] rounded-[2.5rem] shadow-[0_10px_40px_-10px_rgba(0,0,0,0.05)] hover:shadow-[0_40px_80px_-15px_rgba(245,158,11,0.3)] transition-all duration-[800ms] ease-out transform hover:-translate-y-4 text-left flex flex-col h-[24rem] overflow-hidden"
+                style={`animation-delay: ${index * 120}ms;`}
+                data-size={tam.nombre} data-base-price={tam.precio}
               >
-                <div class="absolute top-0 left-0 w-full h-1 bg-roger-green scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left"></div>
+                <div class="absolute inset-0 bg-transparent md:bg-zinc-200/50 group-hover:bg-transparent transition-colors duration-500 z-0"></div>
                 
-                <h3 class="text-xl font-black text-zinc-900 mb-2 uppercase italic tracking-tighter">{tam.nombre}</h3>
-                
-                <p class="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.2em] mb-4 group-hover:text-roger-green transition-colors">Desde</p>
-                <div class="text-4xl mb-4 transform group-hover:scale-110 group-hover:rotate-12 transition-transform duration-500">🍕</div>
-                
-                <p class="price-display text-3xl font-black text-zinc-900 mb-1 transition-all duration-300 transform origin-left">${tam.precio}</p>
-                
-                <p class="text-xs font-bold text-zinc-400 group-hover:text-zinc-900 transition-colors uppercase italic">Seleccionar</p>
+                <div class="absolute inset-[-100%] bg-[conic-gradient(from_0deg,transparent_0%,transparent_80%,#16a34a_90%,#f59e0b_100%)] opacity-100 md:opacity-0 md:group-hover:opacity-100 animate-spin-slow z-0"></div>
+
+                <div class="relative w-full h-full bg-white/95 backdrop-blur-xl rounded-[2.4rem] p-6 flex flex-col overflow-hidden z-10 text-left">
+                  <div class="absolute inset-0 -translate-x-[150%] bg-gradient-to-r from-transparent via-white/80 to-transparent group-hover:animate-glass-shimmer z-50 pointer-events-none skew-x-12"></div>
+                  <div class="w-full flex justify-between items-start z-20 relative text-left">
+                    <div class="text-left">
+                      <h3 class="text-2xl font-black text-zinc-900 tracking-tighter uppercase italic">{tam.nombre}</h3>
+                      <p class="text-[8px] font-bold text-amber-500 md:text-zinc-400 uppercase tracking-[0.25em] mt-1 group-hover:text-amber-500 transition-colors text-left">Formato</p>
+                    </div>
+                    <span class="bg-amber-500 md:bg-zinc-50 border border-zinc-100 text-white md:text-zinc-500 text-[8px] font-black uppercase tracking-widest px-3 py-1.5 rounded-full group-hover:bg-amber-500 group-hover:text-white transition-all duration-500 shadow-sm">{tam.desc}</span>
+                  </div>
+
+                  <div class="relative flex-grow flex items-center justify-center w-full z-10 mt-4">
+                    <div class="absolute w-40 h-40 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZzIgc3Ryb2tlPSIjZmFjYzE1IiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9IjAuMSI+PGxpbmUgeDE9IjUwIiB5MT0iMCIgeDI9IjUwIiB5Mj0iMTAwIi8+PGxpbmUgeDE9IjAiIHkxPSI1MCIgeDI9IjEwMCIgeTI9IjUwIi8+PGxpbmUgeDE9IjE1IiB5MT0iMTUiIHgyPSI4NSIgeTI9Ijg1Ii8+PGxpbmUgeDE9IjE1IiB5MT0iODUiIHgyPSI4NSIgeTI9IjE1Ii8+PC9nPjwvc3ZnPg==')] bg-contain bg-no-repeat bg-center opacity-100 md:opacity-0 md:group-hover:opacity-100 scale-100 md:scale-50 md:group-hover:scale-100 group-hover:animate-spin-slow animate-spin-slow transition-all duration-1000 pointer-events-none"></div>
+                    
+                    <div class="absolute w-24 h-24 bg-amber-400/30 blur-2xl rounded-full scale-150 md:scale-0 md:group-hover:scale-150 transition-transform duration-1000 ease-out"></div>
+                    
+                    <div class={`relative flex flex-col items-center justify-center ${tam.floatClass}`}>
+                      <div class="absolute -top-6 w-full h-10 flex justify-center items-end opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-500 z-30 pointer-events-none overflow-visible">
+                        <svg class="w-4 h-8 text-[#16a34a]/40 md:text-white/60 absolute left-1/3 steam-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M 12,24 Q 8,18 12,12 T 12,0" stroke-linecap="round"/></svg>
+                        <svg class="w-3 h-6 text-amber-500/40 md:text-white/50 absolute right-1/3 steam-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M 12,24 Q 16,18 12,12 T 12,0" stroke-linecap="round"/></svg>
+                      </div>
+                      <div class={tam.sizeClass} set:html={pizzaSvg}></div>
+                      <div class="absolute -bottom-5 w-10 md:w-16 h-3 bg-amber-900/15 md:bg-zinc-300 blur-md rounded-[100%] transition-all duration-[800ms] group-hover:w-10 group-hover:bg-amber-900/15 group-hover:translate-y-4 translate-y-4 md:translate-y-0"></div>
+                    </div>
+                  </div>
+
+                  <div class="w-full flex justify-between items-end z-20 relative mt-auto pt-2 border-t border-transparent md:border-zinc-100 md:group-hover:border-transparent transition-colors duration-500 text-left">
+                    <div class="text-left">
+                      <p class="text-[9px] font-bold text-amber-500/80 md:text-zinc-400 uppercase tracking-widest mb-1 group-hover:text-amber-500/80 transition-colors text-left">Desde</p>
+                      <div class="flex items-start text-amber-600 md:text-zinc-900 md:group-hover:text-amber-600 transition-colors duration-500 text-left">
+                        <span class="text-lg font-black mt-1.5">$</span>
+                        <span class="text-5xl font-black tracking-tighter leading-none">{tam.precio}</span>
+                      </div>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-amber-500 to-orange-400 md:bg-zinc-100 text-white md:text-zinc-400 flex items-center justify-center md:group-hover:bg-gradient-to-tr md:group-hover:from-amber-500 md:group-hover:to-orange-400 md:group-hover:text-white transition-all duration-500 shadow-sm rotate-180 md:rotate-0 md:group-hover:rotate-180 scale-110 md:scale-100 md:group-hover:scale-110">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    </div>
+                  </div>
+                </div>
               </button>
             ))}
             </div>
           </div>
 
-          <div id="step-2" class="hidden space-y-10 animate-fade-in">
+          <div id="step-2" class="hidden w-full space-y-10 transition-all duration-700 cubic-bezier(0.19, 1, 0.22, 1)">
              <button id="back-to-step-1" class="flex items-center gap-3 text-[10px] font-bold text-zinc-400 hover:text-roger-green transition-all uppercase tracking-[0.2em] group">
-              <div class="w-8 h-8 rounded-full bg-white border border-zinc-100 flex items-center justify-center group-hover:border-roger-green shadow-sm">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 transform group-hover:-translate-x-0.5 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              <div class="w-8 h-8 rounded-full bg-white border border-zinc-100 flex items-center justify-center group-hover:border-roger-green/30 shadow-lg group-hover:shadow-roger-green/10 transition-all group-hover:-translate-x-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 transform transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
               </div>
-              Regresar al Tamaño
+              Cambiar Tamaño
             </button>
 
-            <div class="bg-white/90 backdrop-blur-2xl border border-white rounded-[4rem] p-8 md:p-14 shadow-2xl">
-                <div class="flex flex-col md:flex-row justify-between items-center gap-10 mb-16">
-                    <div class="text-center md:text-left">
-                        <h3 class="text-4xl font-black text-zinc-900 tracking-tighter italic uppercase leading-none">Elige tus Sabores</h3>
-                        <p id="selection-status" class="text-roger-green font-bold text-xs uppercase tracking-[0.2em] mt-3">Configurando tu selección...</p>
+            <div class="bg-white/60 backdrop-blur-2xl border border-white rounded-[4rem] p-8 md:p-14 shadow-3xl shadow-zinc-200/30 relative overflow-hidden text-center lg:text-left">
+                <div class="flex flex-col lg:flex-row justify-between items-center gap-10 mb-16 pb-10 border-b border-zinc-100">
+                    <div class="w-full lg:w-auto text-left">
+                        <h3 class="text-4xl font-black text-zinc-900 tracking-tighter italic uppercase leading-none text-left">Elige tus Sabores</h3>
+                        <div id="selection-status-container" class="mt-4 min-h-[32px] flex justify-center lg:justify-start">
+                            <div id="selection-status" class="transition-all duration-500 transform scale-95 opacity-0"></div>
+                        </div>
                     </div>
                     
-                    <div class="flex items-center gap-6 bg-zinc-100/80 p-5 rounded-[2.5rem] border border-zinc-200/50 shadow-inner transition-all duration-500">
-                        <div id="slot-1" class="w-20 h-20 rounded-full bg-white flex items-center justify-center text-3xl transition-all duration-500 border-2 border-transparent shadow-sm hover:scale-105 cursor-pointer">🍕</div>
-                        <div id="slot-plus" class="text-zinc-300 font-light text-4xl transition-all duration-300">+</div>
-                        <div id="slot-2" class="w-20 h-20 rounded-full bg-white flex items-center justify-center text-3xl transition-all duration-500 border-2 border-transparent shadow-sm hover:scale-105 cursor-pointer">🍕</div>
+                    <div class="flex items-center gap-6 bg-white p-5 rounded-[2.5rem] border border-zinc-100 shadow-inner group transition-all hover:border-roger-green/20">
+                        <div id="slot-1" class="pizza-slot-premium slot-waiting cursor-pointer" title="Clic para quitar sabor"></div>
+                        <div id="slot-plus" class="text-zinc-300 font-extralight text-5xl transition-colors group-hover:text-roger-green/40">+</div>
+                        <div id="slot-2" class="pizza-slot-premium" title="Clic para quitar sabor"></div>
                     </div>
                 </div>
 
-                <div class="flex flex-wrap justify-center gap-3 mb-12">
+                <div class="flex flex-wrap justify-center gap-3 mb-14">
                     {categorias.map(cat => (
-                        <button class="flavor-filter px-7 py-3 rounded-full text-[10px] font-black uppercase tracking-widest border border-zinc-100 bg-white hover:bg-zinc-900 hover:text-white transition-all shadow-sm active:scale-95" data-filter={cat}>
-                          {cat}
-                        </button>
+                        <button class="flavor-filter px-7 py-3 rounded-full text-[10px] font-black uppercase tracking-widest border border-zinc-100 bg-white hover:border-roger-green/30 hover:text-roger-green transition-all shadow-sm active:scale-95 transform will-change-transform" data-filter={cat}>{cat}</button>
                     ))}
                 </div>
 
-                <div id="flavors-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8"></div>
+                <div id="flavors-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8 min-h-[400px]"></div>
 
-                <div id="action-container" class="mt-20 flex flex-col items-center gap-6 border-t border-zinc-100 pt-16">
-                    <button id="add-combo-to-cart" class="hidden w-full max-w-lg bg-roger-green text-white font-black py-8 rounded-[2.5rem] shadow-[0_20px_60px_rgba(22,163,74,0.3)] hover:bg-zinc-900 transition-all duration-500 uppercase tracking-[0.3em] text-xs">
-                        Confirmar Selección
+                <div id="action-container" class="mt-20 flex flex-col items-center gap-6 border-t border-zinc-100 pt-16 text-center">
+                    <button id="add-combo-to-cart" class="hidden btn-oscuro-premium group relative overflow-hidden w-full max-w-lg bg-zinc-900 text-white font-black py-6 rounded-[2.5rem] shadow-[0_15px_30px_rgba(0,0,0,0.15)] transition-all duration-500 uppercase tracking-[0.3em] text-xs transform hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(22,163,74,0.3)] border border-zinc-800 hover:border-roger-green/50 active:scale-95 flex items-center justify-center gap-4">
+                        <span class="relative z-10 flex items-center gap-3">
+                            Confirmar Selección
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-transform duration-500 group-hover:translate-x-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </span>
                     </button>
                 </div>
             </div>
@@ -126,20 +243,81 @@ const categorias = ["Todos", "Carnes", "Tropical", "Picositas", "Vegetales", "Cl
 
     <Especialidades />
     <FlavorGallery/>
-  </main>
+
+    <footer class="bg-[#0c0c0e] text-white pt-24 pb-12 border-t border-zinc-900 relative overflow-hidden mt-10">
+      <div class="absolute top-0 right-0 w-[40%] h-[40%] bg-[#16a34a]/5 rounded-full blur-[120px]"></div>
+      <div class="container mx-auto px-6 relative z-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-16 mb-20 items-start text-center md:text-left">
+          
+          <div class="space-y-6">
+            <h4 class="text-4xl font-black italic tracking-tighter uppercase leading-none text-left">Roger <span class="text-[#16a34a] text-left">Pizzas</span></h4>
+            <p class="text-zinc-500 text-xs font-bold uppercase tracking-widest italic text-left">Simplemente, la mejor pizza.</p>
+            <div class="pt-4 flex flex-col gap-5 items-start text-[10px] font-bold uppercase tracking-widest text-zinc-400 leading-relaxed text-left w-full">
+               
+               <div class="flex items-start gap-4 w-full">
+                 <div class="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center shrink-0 border border-zinc-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-[#16a34a]" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                 </div>
+                 <p class="text-left">Calle San Jose, Entre Ursulo Galván y Angel Monterom,<br/>Col. La Hacienda, Jalapilla Veracruz</p>
+               </div>
+               
+               <div class="flex items-start gap-4 w-full">
+                 <div class="w-10 h-10 rounded-xl bg-zinc-900 flex items-center justify-center shrink-0 border border-zinc-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                 </div>
+                 <p class="text-left mt-1">Horario: 11:00 AM a 10:00 PM<br/>Todos los días</p>
+               </div>
+
+            </div>
+          </div>
+
+          <div class="space-y-6 text-left">
+            <h5 class="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500 text-left">Contacto Directo</h5>
+            <div class="grid grid-cols-1 gap-3">
+              <a href="tel:2726885145" class="p-4 bg-zinc-900 rounded-2xl border border-zinc-800 hover:border-[#16a34a] transition-all group flex items-center gap-4 text-left">
+                <span class="w-8 h-8 rounded-full bg-[#16a34a]/10 flex items-center justify-center text-[#16a34a] group-hover:bg-[#16a34a] group-hover:text-white transition-colors text-xs text-center">📞</span>
+                <span class="text-sm font-black tracking-tight">272-688-5145</span>
+              </a>
+              <a href="https://wa.me/522721318273" target="_blank" class="p-4 bg-zinc-900 rounded-2xl border border-zinc-800 hover:border-green-500 transition-all group flex items-center gap-4 text-green-400 text-left">
+                <span class="w-8 h-8 rounded-full bg-green-500/10 flex items-center justify-center text-green-500 group-hover:bg-green-500 group-hover:text-white transition-colors text-xs text-center">📱</span>
+                <span class="text-sm font-black tracking-tight uppercase italic">WhatsApp: 272-131-8273</span>
+              </a>
+            </div>
+            <div class="flex flex-wrap justify-center md:justify-start gap-4 text-[9px] font-bold text-zinc-600 uppercase tracking-widest text-left mt-2">
+              <span>272-725-4760</span>
+              <span>272-726-5460</span>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <h5 class="text-[10px] font-black uppercase tracking-[0.4em] text-zinc-500 text-left">Ubicación</h5>
+            <div class="w-full h-48 bg-zinc-900 rounded-3xl overflow-hidden border border-zinc-800 grayscale hover:grayscale-0 transition-all duration-700 opacity-60 hover:opacity-100 shadow-2xl">
+              <iframe class="w-full h-full" src="https://www.google.com/maps?q=Roger-Pizza,+Orizaba&output=embed" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+          </div>
+
+        </div>
+          <div class="pt-10 md:pt-12 border-t border-zinc-900 flex flex-col md:flex-row items-center justify-center gap-2 md:gap-3 text-center text-zinc-500 text-[10px] font-bold tracking-widest relative z-10">
+          <span>© 2026 Roger Pizzas.</span>
+          <span>
+            Desarrollado por 
+            <a href="https://ollintem.com.mx/" target="_blank" rel="noopener noreferrer" class="text-[#16a34a] hover:text-white font-black transition-all duration-300">Ollintem</a>
+          </span>
+        </div>
+      </div>
+    </footer>
+    </main>
 </Layout>
 
 <script>
-  // Asegúrate de que la ruta sea correcta según tu proyecto
   import { menu } from '../data/menu.js';
 
-  let currentSelection: any = { mode: 'promo', size: '', p1: null, p2: null, price: 0 };
+  let currentSelection = { mode: 'promo', size: '', p1: null, p2: null, price: 0 };
 
-  // Elementos DOM
   const step1 = document.getElementById('step-1');
   const step2 = document.getElementById('step-2');
   const addComboBtn = document.getElementById('add-combo-to-cart');
-  const status = document.getElementById('selection-status');
+  const statusEl = document.getElementById('selection-status');
   const slot1 = document.getElementById('slot-1');
   const slot2 = document.getElementById('slot-2');
   const slotPlus = document.getElementById('slot-plus');
@@ -148,372 +326,501 @@ const categorias = ["Todos", "Carnes", "Tropical", "Picositas", "Vegetales", "Cl
   const btnSingle = document.getElementById('btn-single');
   const flavorsGrid = document.getElementById('flavors-grid');
 
-  // --- 1. RENDERIZADO DE SABORES ---
   if (flavorsGrid) {
-    flavorsGrid.innerHTML = menu.sabores.map(sabor => {
+    flavorsGrid.innerHTML = menu.sabores.map((sabor, index) => {
       let badge = '';
-      if (sabor.tipo === 'marinera') {
-        badge = `<span class="absolute top-4 right-4 z-20 bg-orange-600 text-white text-[8px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-lg">⭐ Premium</span>`;
-      } else if (sabor.tipo === 'tropical') {
-        badge = `<span class="absolute top-4 right-4 z-20 bg-roger-green text-white text-[8px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-lg">✨ Especial</span>`;
-      }
+      if (sabor.tipo === 'marinera') badge = `<span class="absolute top-4 right-4 z-20 bg-orange-600 text-white text-[8px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-lg">⭐ Premium</span>`;
+      else if (sabor.tipo === 'tropical') badge = `<span class="absolute top-4 right-4 z-20 bg-[#16a34a] text-white text-[8px] font-black px-3 py-1 rounded-full uppercase tracking-widest shadow-lg">✨ Especial</span>`;
 
       return `
-        <div class="flavor-card group cursor-pointer relative" 
-             data-category="${sabor.categoria}" 
-             data-name="${sabor.nombre}" 
-             data-type="${sabor.tipo}">
+        <div class="flavor-card group cursor-pointer relative transition-all duration-500 ease-in-out opacity-0 translate-y-4 transform will-change-transform" 
+              style="animation: premiumCascade 0.6s cubic-bezier(0.19, 1, 0.22, 1) ${index * 50}ms forwards;"
+              data-category="${sabor.categoria}" data-name="${sabor.nombre}" data-type="${sabor.tipo}">
             ${badge}
-            <div class="relative h-48 bg-zinc-100 rounded-[3rem] mb-5 overflow-hidden shadow-sm group-hover:shadow-2xl transition-all duration-500">
-                <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=300" 
-                     class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" 
-                     alt="${sabor.nombre}"/>
-                <div class="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-500"></div>
+            <div class="relative h-48 bg-zinc-50 rounded-[3rem] mb-5 overflow-hidden shadow-inner border border-zinc-100 group-hover:shadow-2xl transition-all duration-700 cubic-bezier(0.19, 1, 0.22, 1) pointer-events-none group-hover:-translate-y-1">
+                <img src="${sabor.imagen || '/pizza_grande.webp'}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[1.2s] cubic-bezier(0.19, 1, 0.22, 1)" alt="${sabor.nombre}"/>
             </div>
-            <h4 class="text-sm font-black text-zinc-900 uppercase italic px-2 group-hover:text-roger-green transition-colors">${sabor.nombre}</h4>
-            <p class="text-[9px] text-zinc-400 font-bold uppercase px-2 mt-1 line-clamp-2 leading-relaxed tracking-tighter">
-                ${sabor.ingredientes}
-            </p>
+            <h4 class="text-sm font-black text-zinc-900 uppercase italic px-2 group-hover:text-[#16a34a] transition-colors pointer-events-none text-left">${sabor.nombre}</h4>
+            <p class="text-[9px] text-zinc-400 font-bold uppercase px-2 mt-1 line-clamp-2 pointer-events-none transition-colors group-hover:text-zinc-600 text-left">${sabor.ingredientes}</p>
         </div>
       `;
     }).join('');
 
-    document.querySelectorAll('.flavor-card').forEach(card => {
-      card.addEventListener('click', () => handleFlavorClick(card));
-    });
+    document.querySelectorAll('.flavor-card').forEach(card => card.addEventListener('click', () => handleFlavorClick(card)));
   }
 
-  // --- 2. FILTROS ---
+  function createSparkles(x, y, color) {
+    for (let i = 0; i < 8; i++) {
+      const sparkle = document.createElement('div');
+      sparkle.className = 'premium-sparkle';
+      Object.assign(sparkle.style, {
+        backgroundColor: color,
+        left: `${x}px`,
+        top: `${y}px`,
+        '--rx': `${(Math.random() - 0.5) * 60}px`,
+        '--ry': `${(Math.random() - 0.5) * 60}px`
+      });
+      document.body.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 1000);
+    }
+  }
+
+  function animatePizzaFlight(card, targetSlot, imgSrc) {
+    if (!targetSlot) return;
+    const cardImg = card.querySelector('img');
+    if (!cardImg) return;
+
+    // 1. Efecto de "botón presionado" en la tarjeta
+    card.animate([
+      { transform: 'scale(1)', filter: 'brightness(1)' },
+      { transform: 'scale(0.92)', filter: 'brightness(0.8)' },
+      { transform: 'scale(1)', filter: 'brightness(1)' }
+    ], { duration: 300, easing: 'ease-out' });
+
+    // 2. Crear un clon para el viaje veloz
+    const flyer = cardImg.cloneNode(true);
+    const startRect = cardImg.getBoundingClientRect();
+    const endRect = targetSlot.getBoundingClientRect();
+
+    const startX = startRect.left + startRect.width / 2;
+    const startY = startRect.top + startRect.height / 2;
+    const endX = endRect.left + endRect.width / 2;
+    const endY = endRect.top + endRect.height / 2;
+
+    Object.assign(flyer.style, {
+      position: 'fixed', left: `${startX}px`, top: `${startY}px`,
+      width: `${startRect.width}px`, height: `${startRect.height}px`,
+      transform: 'translate(-50%, -50%)', zIndex: '10000',
+      borderRadius: '50%', pointerEvents: 'none',
+      willChange: 'transform, opacity'
+    });
+
+    document.body.appendChild(flyer);
+
+    // 3. ANIMACIÓN "MINI-ZIP": Se encoge rápido y viaja como un rayo
+    const flight = flyer.animate([
+      { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+      // A la mitad del camino ya es una miniatura (scale 0.3)
+      { transform: `translate(calc(-50% + ${(endX - startX) * 0.5}px), calc(-50% + ${(endY - startY) * 0.5}px)) scale(0.3)`, opacity: 0.9 },
+      // Llega al destino casi invisible para fusionarse con el círculo
+      { transform: `translate(calc(-50% + ${endX - startX}px), calc(-50% + ${endY - startY}px)) scale(0.1)`, opacity: 0 }
+    ], { 
+      duration: 450, // Ultra rápido (menos de medio segundo)
+      easing: 'cubic-bezier(0.25, 1, 0.5, 1)' // Acelera rápido y frena suave al llegar
+    });
+
+    flight.onfinish = () => {
+      flyer.remove();
+      applyActiveSlot(targetSlot, imgSrc);
+      
+      // 4. El círculo "atrapa" la pizza y da un pulso verde muy notorio
+      targetSlot.animate([
+        { transform: 'scale(0.8)', boxShadow: '0 0 0 rgba(22,163,74,0)', borderColor: '#e4e4e7' },
+        { transform: 'scale(1.15)', boxShadow: '0 0 30px rgba(22,163,74,0.7)', borderColor: '#16a34a' },
+        { transform: 'scale(1)', boxShadow: '0 5px 15px rgba(0,0,0,0.1)', borderColor: '#16a34a' }
+      ], { duration: 400, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });
+
+      createSparkles(endX, endY, '#16a34a');
+    };
+  }
+
+  function handleFlavorClick(card) {
+    const name = card.dataset.name;
+    const type = card.dataset.type;
+    const imgSrc = card.querySelector('img').src;
+    let targetSlot = null;
+
+    if (currentSelection.mode === 'single') {
+      if (currentSelection.p1 && currentSelection.p2) return;
+      if (!currentSelection.p1) { currentSelection.p1 = { name, type, imagen: imgSrc }; targetSlot = slot1; }
+      else if (!currentSelection.p2) { currentSelection.p2 = { name, type, imagen: imgSrc }; targetSlot = slot2; }
+    } else {
+      if (currentSelection.p1 && currentSelection.p2) return;
+      if (!currentSelection.p1) { currentSelection.p1 = { name, type, imagen: imgSrc }; targetSlot = slot1; }
+      else if (!currentSelection.p2) { currentSelection.p2 = { name, type, imagen: imgSrc }; targetSlot = slot2; }
+    }
+    if (targetSlot) { animatePizzaFlight(card, targetSlot, imgSrc); updatePriceAndUI(); }
+  }
+
   const filterButtons = document.querySelectorAll('.flavor-filter');
   filterButtons.forEach(btn => {
     btn.addEventListener('click', (e) => {
       filterButtons.forEach(b => {
-        b.classList.remove('bg-zinc-900', 'text-white');
-        b.classList.add('bg-white', 'text-zinc-800');
+        b.classList.remove('bg-zinc-900', 'text-white', 'border-zinc-900', 'shadow-md');
+        b.classList.add('bg-white', 'text-zinc-800', 'border-zinc-100');
       });
-      const target = e.currentTarget as HTMLElement;
-      target.classList.remove('bg-white', 'text-zinc-800');
-      target.classList.add('bg-zinc-900', 'text-white');
+      const target = e.currentTarget;
+      target.classList.remove('bg-white', 'text-zinc-800', 'border-zinc-100');
+      target.classList.add('bg-zinc-900', 'text-white', 'border-zinc-900', 'shadow-md');
 
       const category = target.dataset.filter;
-      const cards = document.querySelectorAll('.flavor-card');
-
-      cards.forEach((card: any) => {
-        if (category === 'Todos' || card.dataset.category === category) {
-          card.classList.remove('hidden');
-          card.classList.add('block', 'animate-fade-in');
-        } else {
-          card.classList.add('hidden');
-          card.classList.remove('block', 'animate-fade-in');
-        }
+      const allCards = document.querySelectorAll('.flavor-card');
+      
+      allCards.forEach(card => {
+          card.style.animation = 'none'; 
+          card.style.transition = 'all 0.4s cubic-bezier(0.4, 0, 1, 1)';
+          card.style.opacity = '0';
+          card.style.transform = 'scale(0.8) translateY(10px)';
       });
-    });
-  });
 
-  // --- 3. GESTIÓN DE SLOTS ---
-  [slot1, slot2].forEach((slot, index) => {
-    slot?.addEventListener('click', () => {
-      if (index === 0 && currentSelection.p1) {
-        currentSelection.p1 = null;
-        resetSlotUI(slot1);
-      } else if (index === 1 && currentSelection.p2) {
-        currentSelection.p2 = null;
-        resetSlotUI(slot2);
-      }
-      updatePriceAndUI();
-    });
-  });
-
-  function resetSlotUI(slot: any) {
-    if(!slot) return;
-    slot.innerHTML = '🍕';
-    slot.style.backgroundColor = 'white';
-    slot.style.color = 'inherit';
-    addComboBtn?.classList.add('hidden');
-  }
-
-  function handleFlavorClick(card: any) {
-    const name = card.dataset.name;
-    const type = card.dataset.type; 
-
-    if (currentSelection.mode === 'single') {
-        currentSelection.p1 = { name, type };
-        applyActiveSlot(slot1);
-    } else {
-        if (currentSelection.p1 && currentSelection.p2) return;
-        
-        if (!currentSelection.p1) {
-            currentSelection.p1 = { name, type };
-            applyActiveSlot(slot1);
-        } else if (!currentSelection.p2) {
-            currentSelection.p2 = { name, type };
-            applyActiveSlot(slot2);
-        }
-    }
-
-    if ((type === 'marinera' || type === 'tropical') && typeof (window as any).showToast === 'function') {
-        const msg = type === 'marinera' ? "Especialidad Marinera seleccionada" : "Especialidad Tropical seleccionada";
-        (window as any).showToast(msg, "info");
-    }
-
-    updatePriceAndUI();
-  }
-
-  // --- 4. CÁLCULO DE PRECIO ---
-  function updatePriceAndUI() {
-    const sizeName = currentSelection.size || '';
-    const sizeKey = sizeName.toLowerCase(); 
-    
-    if (!currentSelection.p1) {
-      if (status) status.innerHTML = `Tamaño: <span class="text-roger-green text-lg font-black">${sizeName}</span> — Elige tu pizza`;
-      return;
-    }
-
-    const p1Price = menu.tarifas[currentSelection.p1.type][sizeKey];
-
-    if (currentSelection.mode === 'single') {
-      const factor = 1 - menu.descuentoIndividual; 
-      currentSelection.price = Math.ceil(p1Price * factor);
-      
-      showFinishBtn(`Confirmar ${sizeName} Individual - $${currentSelection.price}`);
-      if (status) status.innerHTML = `Llevas una <span class="font-bold">${sizeName}</span> de ${currentSelection.p1.name}`;
-    
-    } else if (currentSelection.p1 && currentSelection.p2) {
-      const p2Price = menu.tarifas[currentSelection.p2.type][sizeKey];
-      const finalPrice = Math.max(p1Price, p2Price);
-      currentSelection.price = finalPrice;
-
-      showFinishBtn(`Confirmar 2x1 ${sizeName} - $${currentSelection.price}`);
-      if (status) status.innerHTML = `Combo 2x1 <span class="font-bold">${sizeName}</span> listo`;
-    
-    } else {
-      currentSelection.price = p1Price; 
-      if (status) status.innerHTML = `Tienes una ${currentSelection.p1.name} (${sizeName}). Faltan 1...`;
-    }
-  }
-
-  // --- 5. CAMBIO DE MODO ---
-  function toggleMode(mode: string) {
-    currentSelection.mode = mode;
-    
-    if (mode === 'promo') {
-      if(slider) slider.style.left = '6px';
-      btnPromo?.classList.add('text-white');
-      btnPromo?.classList.remove('text-zinc-400');
-      btnSingle?.classList.add('text-zinc-400');
-      btnSingle?.classList.remove('text-white');
-      
-      slotPlus?.classList.remove('hidden', 'opacity-0');
-      slot2?.classList.remove('hidden', 'opacity-0');
-    } else {
-      if(slider) slider.style.left = 'calc(50% + 0px)';
-      btnSingle?.classList.add('text-white');
-      btnSingle?.classList.remove('text-zinc-400');
-      btnPromo?.classList.add('text-zinc-400');
-      btnPromo?.classList.remove('text-white');
-
-      slotPlus?.classList.add('hidden', 'opacity-0');
-      slot2?.classList.add('hidden', 'opacity-0');
-    }
-    
-    updateCardPricesWithAnimation(mode);
-    resetInternalState();
-  }
-
-  function updateCardPricesWithAnimation(mode: string) {
-    const sizeButtons = document.querySelectorAll('.size-select');
-    
-    sizeButtons.forEach((btn: any) => {
-      const basePrice = parseInt(btn.dataset.basePrice);
-      const priceDisplay = btn.querySelector('.price-display');
-      
-      let newPriceText = '';
-      if (mode === 'single') {
-        const factor = 1 - menu.descuentoIndividual; 
-        newPriceText = `$${Math.ceil(basePrice * factor)}`;
-      } else {
-        newPriceText = `$${basePrice}`;
-      }
-
-      priceDisplay.classList.add('scale-125', 'text-roger-green');
       setTimeout(() => {
-        priceDisplay.innerText = newPriceText;
-        setTimeout(() => {
-           priceDisplay.classList.remove('scale-125', 'text-roger-green');
-        }, 150);
-      }, 150);
-    });
-  }
-
-  function applyActiveSlot(slot: any) {
-    if(!slot) return;
-    slot.innerHTML = "✅";
-    slot.style.backgroundColor = '#16a34a';
-    slot.style.color = 'white';
-    slot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 300 });
-  }
-
-  function showFinishBtn(text: string) {
-    if (addComboBtn) {
-      addComboBtn.innerText = text;
-      addComboBtn.classList.remove('hidden');
-    }
-  }
-
-  function resetInternalState() {
-    currentSelection.p1 = null;
-    currentSelection.p2 = null;
-    [slot1, slot2].forEach(s => resetSlotUI(s));
-    addComboBtn?.classList.add('hidden');
-    if(status) status.innerHTML = "Selecciona el tamaño...";
-  }
-
-  // --- 6. EVENTOS Y LÓGICA DE FUSIÓN (AUTO-COMBO) ---
-  addComboBtn?.addEventListener('click', () => {
-    if (!(window as any).cart) (window as any).cart = [];
-
-    // LÓGICA DE FUSIÓN INTELIGENTE (USANDO METADATOS)
-    if (currentSelection.mode === 'single') {
-        // 1. Buscamos si hay una pizza "huérfana" (individual) del mismo tamaño en el carrito
-        // Usamos la propiedad 'meta_mode' para saberlo con seguridad
-        const orphanIndex = (window as any).cart.findIndex((item: any) => 
-            item.meta_mode === 'single' && 
-            item.tam === currentSelection.size
-        );
-
-        if (orphanIndex !== -1) {
-            // ¡ENCONTRAMOS PAREJA! Convertimos a Combo 2x1
-            const orphanItem = (window as any).cart[orphanIndex];
+          let visibleIndex = 0;
+          allCards.forEach((card) => {
+            const shouldShow = category === 'Todos' || card.dataset.category === category;
             
-            // Recalculamos el precio (la más cara de las dos)
-            const sizeKey = currentSelection.size.toLowerCase();
-            const price1 = menu.tarifas[orphanItem.meta_type][sizeKey]; // Precio de la que ya estaba
-            const price2 = menu.tarifas[currentSelection.p1.type][sizeKey]; // Precio de la nueva
-            const comboPrice = Math.max(price1, price2);
-
-            // Actualizamos el item existente para que sea un Combo
-            orphanItem.nombre = `Combo 2x1 (${currentSelection.size}): ${orphanItem.meta_flavor} + ${currentSelection.p1.name}`;
-            orphanItem.precio = comboPrice;
-            orphanItem.meta_mode = 'combo'; // Ya no es single, ya está casada
-            
-            // Notificamos
-            if (typeof (window as any).showToast === 'function') {
-                (window as any).showToast(`¡Auto-Combo 2x1 creado! Ahorraste dinero.`, "success");
+            if (shouldShow) {
+              card.classList.remove('hidden');
+              requestAnimationFrame(() => {
+                card.style.transition = 'all 0.6s cubic-bezier(0.19, 1, 0.22, 1)';
+                card.style.transitionDelay = `${visibleIndex * 40}ms`;
+                card.style.opacity = '1';
+                card.style.transform = 'scale(1) translateY(0)';
+              });
+              visibleIndex++;
+            } else {
+              card.classList.add('hidden');
             }
-            if (typeof (window as any).updateCartUI === 'function') (window as any).updateCartUI();
-            
-            resetInternalState();
-            step2?.classList.add('hidden');
-            step1?.classList.remove('hidden');
-            return; // Terminamos aquí, no agregamos fila nueva
-        }
-    }
-
-    // SI NO SE FUSIONÓ, AGREGAMOS NUEVO ITEM
-    const isPromo = currentSelection.mode === 'promo';
-    const itemTitle = isPromo 
-      ? `Combo 2x1 (${currentSelection.size}): ${currentSelection.p1.name} + ${currentSelection.p2.name}` 
-      : `Pizza Individual (${currentSelection.size}): ${currentSelection.p1.name}`;
-
-    // Datos extra para futuras fusiones
-    const metaData = {
-        mode: isPromo ? 'combo' : 'single',
-        flavor: currentSelection.p1.name, // Guardamos el nombre limpio
-        type: currentSelection.p1.type      // Guardamos el tipo (estandar, tropical, etc)
-    };
-
-    // Buscamos duplicados exactos para agrupar cantidad
-    const existingItem = (window as any).cart.find((item: any) => 
-      item.nombre === itemTitle && item.tam === currentSelection.size
-    );
-
-    if (existingItem) {
-      existingItem.cantidad += 1;
-    } else {
-      (window as any).cart.push({ 
-        nombre: itemTitle, 
-        tam: currentSelection.size, 
-        precio: currentSelection.price, 
-        cantidad: 1,
-        // Guardamos metadatos para la lógica de fusión
-        meta_mode: metaData.mode,
-        meta_flavor: metaData.flavor,
-        meta_type: metaData.type
-      });
-    }
-
-    if (typeof (window as any).updateCartUI === 'function') (window as any).updateCartUI();
-    if (typeof (window as any).showToast === 'function') { 
-       (window as any).showToast(isPromo ? "¡Combo agregado!" : "Pizza agregada", "success"); 
-    }
-
-    resetInternalState();
-    step2?.classList.add('hidden');
-    step1?.classList.remove('hidden');
+          });
+      }, 400); 
+    });
   });
 
-  btnPromo?.addEventListener('click', () => toggleMode('promo'));
-  btnSingle?.addEventListener('click', () => toggleMode('single'));
+  function goToStep(nextStepNumber) {
+    const ease = 'cubic-bezier(0.19, 1, 0.22, 1)';
+    const duration = '0.8s';
+
+    if (nextStepNumber === 2) {
+      step1.style.transition = `all ${duration} ${ease}`;
+      step1.style.opacity = '0';
+      step1.style.transform = 'translateY(40px) scale(0.95)';
+      
+      setTimeout(() => {
+        step1.classList.add('hidden');
+        step2.classList.remove('hidden');
+        step2.style.transition = 'none';
+        step2.style.opacity = '0';
+        step2.style.transform = 'translateY(-40px) scale(1.05)';
+        
+        requestAnimationFrame(() => {
+          step2.style.transition = `all ${duration} ${ease}`;
+          step2.style.opacity = '1';
+          step2.style.transform = 'translateY(0) scale(1)';
+        });
+      }, 400); 
+
+    } else {
+      step2.style.transition = `all ${duration} ${ease}`;
+      step2.style.opacity = '0';
+      step2.style.transform = 'translateY(-40px) scale(1.05)';
+
+      setTimeout(() => {
+        step2.classList.add('hidden');
+        step1.classList.remove('hidden');
+        step1.style.transition = 'none';
+        step1.style.transform = 'translateY(40px) scale(0.95)';
+        
+        requestAnimationFrame(() => {
+          step1.style.transition = `all ${duration} ${ease}`;
+          step1.style.opacity = '1';
+          step1.style.transform = 'translateY(0) scale(1)';
+        });
+      }, 400);
+    }
+  }
 
   document.querySelectorAll('.size-select').forEach(btn => {
     btn.addEventListener('click', () => {
-      currentSelection.size = (btn as HTMLElement).dataset.size;
-      step1?.classList.add('hidden');
-      step2?.classList.remove('hidden');
-      updatePriceAndUI();
+      currentSelection.size = btn.dataset.size;
+      goToStep(2);
+      resetInternalState();
     });
   });
 
   document.getElementById('back-to-step-1')?.addEventListener('click', () => {
-    step2?.classList.add('hidden');
-    step1?.classList.remove('hidden');
+    goToStep(1);
     resetInternalState();
+  });
+
+  function applyActiveSlot(slot, imgSrc) {
+    if (!slot) return;
+    slot.style.backgroundImage = `url('${imgSrc}')`;
+    slot.classList.add('filled');
+    slot.classList.remove('slot-waiting');
+    if (slot.id === 'slot-1' && !currentSelection.p2) slot2?.classList.add('slot-waiting');
+  }
+
+  function resetSlotUI(slot) {
+    if (!slot) return;
+    if (slot.classList.contains('filled')) {
+        slot.animate([ { transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.25)', opacity: 0 } ], { duration: 350, easing: 'cubic-bezier(0.4, 0, 1, 1)' }).onfinish = () => {
+            slot.style.backgroundImage = 'none'; slot.classList.remove('filled', 'slot-waiting');
+            if (slot.id === 'slot-1') slot.classList.add('slot-waiting');
+            slot.style.opacity = 1; slot.style.transform = 'scale(1)';
+        };
+    } else {
+        slot.style.backgroundImage = 'none'; slot.classList.remove('filled', 'slot-waiting');
+        if (slot.id === 'slot-1') slot.classList.add('slot-waiting');
+    }
+  }
+
+  slot1?.addEventListener('click', () => { if (currentSelection.p1) { currentSelection.p1 = null; resetSlotUI(slot1); updatePriceAndUI(); }});
+  slot2?.addEventListener('click', () => { if (currentSelection.p2) { currentSelection.p2 = null; resetSlotUI(slot2); updatePriceAndUI(); }});
+
+  // --- LÓGICA AÑADIDA: PRECIOS REALES DEL VOLANTE ---
+  function updatePriceAndUI() {
+    const sizeName = currentSelection.size || '';
+    const sizeKey = sizeName.toLowerCase();
+    const statusEl = document.getElementById('selection-status');
+    
+    if (!currentSelection.p1) {
+      if (statusEl) {
+        statusEl.innerHTML = `<span class="text-[#16a34a] font-bold uppercase tracking-widest text-[10px]">Paso 2: Elige tu primer sabor</span>`;
+        statusEl.className = "px-4 py-1.5 rounded-full bg-[#16a34a]/10 text-[#16a34a] border border-[#16a34a]/20 animate-pulse transition-all duration-500 opacity-1 scale-100 inline-block";
+      }
+      if (addComboBtn) addComboBtn.classList.add('hidden');
+      return;
+    }
+
+    // Tabla de precios especiales del volante
+    const preciosEspeciales = {
+      tropical: { chica: 230, mediana: 320, grande: 385, familiar: 455 }, 
+      marinera: { chica: 280, mediana: 370, grande: 435, familiar: 505 }  
+    };
+
+    function getSaborPrice(sabor) {
+      if (!sabor) return 0;
+      const type = sabor.type ? sabor.type.toLowerCase() : (sabor.tipo ? sabor.tipo.toLowerCase() : '');
+      if (preciosEspeciales[type]) return preciosEspeciales[type][sizeKey];
+      return menu.tarifas[type] ? menu.tarifas[type][sizeKey] : (menu.tarifas['tradicional'] ? menu.tarifas['tradicional'][sizeKey] : 0);
+    }
+
+    const p1Price = getSaborPrice(currentSelection.p1);
+
+    if (currentSelection.mode === 'single') {
+      if (currentSelection.p1 && currentSelection.p2) {
+        const p2Price = getSaborPrice(currentSelection.p2);
+        const basePrice = Math.max(p1Price, p2Price);
+        
+        // $20 Cargo extra por mitad y mitad
+        currentSelection.price = Math.ceil(basePrice * (1 - (menu.descuentoIndividual || 0))) + 20; 
+        showFinishBtn(`Confirmar Mitad y Mitad - $${currentSelection.price}`);
+        
+        if (statusEl) {
+            statusEl.innerHTML = `
+            <div class="flex items-center gap-2 px-4 py-2 rounded-2xl bg-amber-500 text-white shadow-lg animate-bounce-subtle">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77-1.333.192 3 1.732 3z" /></svg>
+                <span class="text-[10px] font-black uppercase tracking-tighter">+ $20 Cargo por Mitad y Mitad aplicado</span>
+            </div>`;
+            statusEl.className = "transition-all duration-500 transform scale-100 opacity-1 inline-block";
+        }
+      } else {
+        currentSelection.price = Math.ceil(p1Price * (1 - (menu.descuentoIndividual || 0)));
+        showFinishBtn(`Confirmar ${sizeName} - $${currentSelection.price}`);
+        if (statusEl) {
+            statusEl.innerHTML = `<span class="text-zinc-500 font-bold uppercase tracking-widest text-[10px]">Opcional: Elige otro sabor para hacerla Mitad y Mitad (+$20)</span>`;
+            statusEl.className = "px-4 py-1.5 rounded-full bg-zinc-100 text-zinc-500 border border-zinc-200 transition-all duration-500 opacity-1 scale-100 inline-block";
+        }
+      }
+    } else {
+      if (currentSelection.p1 && currentSelection.p2) {
+        const p2Price = getSaborPrice(currentSelection.p2);
+        currentSelection.price = Math.max(p1Price, p2Price);
+        showFinishBtn(`Confirmar 2x1 ${sizeName} - $${currentSelection.price}`);
+        if (statusEl) {
+            statusEl.innerHTML = `<span class="text-[#16a34a] font-bold uppercase tracking-widest text-[10px]">¡Combo Completo!</span>`;
+            statusEl.className = "px-4 py-1.5 rounded-full bg-[#16a34a]/10 text-[#16a34a] border border-[#16a34a]/20 transition-all duration-500 opacity-1 scale-100 inline-block";
+        }
+      } else {
+        if (addComboBtn) addComboBtn.classList.add('hidden');
+        if (statusEl) {
+            statusEl.innerHTML = `<span class="animate-pulse text-orange-500 uppercase tracking-widest text-[9px]">Elige el 2do sabor para completar tu combo 2x1</span>`;
+            statusEl.className = "px-4 py-1.5 rounded-full bg-orange-50 text-orange-500 border border-orange-200 inline-block";
+        }
+      }
+    }
+  }
+
+  function showFinishBtn(text) {
+    if (addComboBtn) {
+      const spanContent = addComboBtn.querySelector('span');
+      if (spanContent) {
+          addComboBtn.classList.remove('hidden');
+          
+          if (!spanContent.innerHTML.includes(text)) {
+              spanContent.innerHTML = `
+                ${text}
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 transition-transform duration-500 group-hover:translate-x-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              `;
+              addComboBtn.animate([ 
+                  { opacity: 0, transform: 'translateY(20px) scale(0.9)' }, 
+                  { opacity: 1, transform: 'translateY(0) scale(1)' } 
+              ], { duration: 600, easing: 'cubic-bezier(0.19, 1, 0.22, 1)' });
+          }
+      }
+    }
+  }
+
+  function resetInternalState() { currentSelection.p1 = null; currentSelection.p2 = null; resetSlotUI(slot1); resetSlotUI(slot2); updatePriceAndUI(); }
+
+  addComboBtn?.addEventListener('click', () => {
+    if (!window.cart) window.cart = [];
+    const isPromo = currentSelection.mode === 'promo';
+    let itemTitle = "";
+    
+    if(isPromo) {
+        itemTitle = `Combo 2x1 (${currentSelection.size}): ${currentSelection.p1.name} + ${currentSelection.p2.name}`;
+    } else {
+        itemTitle = currentSelection.p2 
+            ? `Individual Mitad y Mitad (${currentSelection.size}): ${currentSelection.p1.name} / ${currentSelection.p2.name}` 
+            : `Individual (${currentSelection.size}): ${currentSelection.p1.name}`;
+    }
+
+    window.cart.push({ 
+        nombre: itemTitle, 
+        tam: currentSelection.size, 
+        precio: currentSelection.price, 
+        cantidad: 1, 
+        meta_mode: isPromo ? 'combo' : 'single', 
+        meta_flavor: currentSelection.p1.name, 
+        meta_type: currentSelection.p1.type, 
+        imagen: currentSelection.p1.imagen 
+    });
+
+    if (typeof window.updateCartUI === 'function') window.updateCartUI();
+    
+    const btnRect = addComboBtn.getBoundingClientRect();
+    createSparkles(btnRect.left + btnRect.width / 2, btnRect.top + btnRect.height / 2, '#fff');
+
+    resetInternalState(); 
+    if(window.showToast) window.showToast('¡Pizza añadida al carrito!');
+  });
+
+  btnPromo?.addEventListener('click', () => { 
+    currentSelection.mode = 'promo'; 
+    if (slider) slider.style.left = '6px'; 
+    btnPromo.classList.add('text-white'); 
+    btnPromo.classList.remove('text-zinc-400'); 
+    btnSingle.classList.remove('text-white'); 
+    btnSingle.classList.add('text-zinc-400'); 
+    slotPlus?.classList.remove('hidden'); 
+    slot2?.classList.remove('hidden'); 
+    resetInternalState(); 
+  });
+
+  btnSingle?.addEventListener('click', () => { 
+    currentSelection.mode = 'single'; 
+    if (slider) slider.style.left = 'calc(50% + 0px)'; 
+    btnSingle.classList.add('text-white'); 
+    btnSingle.classList.remove('text-zinc-400'); 
+    btnPromo.classList.remove('text-white'); 
+    btnPromo.classList.add('text-zinc-400'); 
+    slotPlus?.classList.add('hidden'); 
+    slot2?.classList.remove('hidden'); 
+    resetInternalState(); 
   });
 </script>
 
 <style>
-  /* Animaciones */
-  #slot-1, #slot-2 {
-    cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* --- MAGIA NIVEL DIOS --- */
+
+  @keyframes spin-slow {
+    100% { transform: rotate(360deg); }
+  }
+  .animate-spin-slow {
+    animation: spin-slow 4s linear infinite;
   }
 
-  #slot-1:hover, #slot-2:hover {
-    transform: scale(1.1) rotate(-5deg);
-    background-color: #fee2e2 !important;
-    border-color: #ef4444 !important;
+  @keyframes glassShimmer {
+    0% { transform: translateX(-150%) skewX(12deg); }
+    100% { transform: translateX(250%) skewX(12deg); }
+  }
+  .animate-glass-shimmer {
+    animation: glassShimmer 1.5s ease-out infinite;
   }
 
-  #slot-1:hover::after, #slot-2:hover::after {
-    content: '✖';
-    position: absolute;
-    font-size: 1rem;
-    color: #ef4444;
-    font-weight: 900;
+  @keyframes pizzaFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  .animate-pizza-float-1 { animation: pizzaFloat 3s ease-in-out infinite; }
+  .animate-pizza-float-2 { animation: pizzaFloat 3.5s ease-in-out infinite 0.5s; }
+  .animate-pizza-float-3 { animation: pizzaFloat 4s ease-in-out infinite 1s; }
+  .animate-pizza-float-4 { animation: pizzaFloat 3.2s ease-in-out infinite 1.5s; }
+
+  @keyframes steamUp {
+    0% { transform: translateY(5px) scale(0.8); opacity: 0; filter: blur(2px); }
+    50% { opacity: 1; }
+    100% { transform: translateY(-15px) scale(1.2) rotate(10deg); opacity: 0; filter: blur(4px); }
+  }
+  .steam-1 { animation: steamUp 1.8s ease-in-out infinite; }
+  .steam-2 { animation: steamUp 2.2s ease-in-out infinite 0.7s; }
+
+  /* ANIMACIÓN DE AVISO INTUITIVO */
+  @keyframes bounce-subtle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+  .animate-bounce-subtle {
+    animation: bounce-subtle 2s ease-in-out infinite;
   }
 
-  #add-combo-to-cart {
-    background-color: #f59e0b;
-    color: white;
-    font-weight: 800;
-    padding: 1rem;
-    border-radius: 9999px;
-    transition: all 0.3s ease;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  .pizza-slot-premium {
+    width: 90px; height: 90px; border-radius: 50%; background: #fcfcfc;
+    border: 2px dashed #e4e4e7; background-size: cover; background-position: center;
+    transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1); position: relative;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.02);
+  }
+  .slot-waiting { 
+      border: 2px solid rgba(22, 163, 74, 0.2); 
+      animation: premiumGlowPulse 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite; 
+  }
+  .filled { 
+      border: 3px solid #16a34a !important; 
+      transform: scale(1); 
+      box-shadow: 0 15px 35px rgba(22, 163, 74, 0.3), inset 0 0 15px rgba(0,0,0,0.1); 
+  }
+  .filled:hover { transform: scale(0.94); filter: brightness(0.8) grayscale(0.2); border-color: #ef4444 !important; }
+
+  @keyframes premiumGlowPulse {
+    0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.3); border-color: rgba(22, 163, 74, 0.3); }
+    50% { box-shadow: 0 0 30px 10px rgba(22, 163, 74, 0.15); border-color: rgba(22, 163, 74, 0.6); }
+    100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.3); border-color: rgba(22, 163, 74, 0.3); }
   }
 
-  #add-combo-to-cart:hover {
-    background-color: #000000;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  .animate-premium-slide-down { animation: premiumSlideDown 0.8s cubic-bezier(0.19, 1, 0.22, 1) forwards; }
+  .animate-premium-cascade { animation: premiumCascade 0.7s cubic-bezier(0.19, 1, 0.22, 1) forwards; }
+  @keyframes premiumSlideDown { from { opacity: 0; transform: translateY(-25px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes premiumCascade { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  
+  .shadow-3xl { box-shadow: 0 35px 70px -15px rgba(0, 0, 0, 0.12); }
+  
+  #flavors-grid, .flavor-card, #step-1, #step-2 { will-change: transform, opacity; backface-visibility: hidden; }
+
+  .premium-sparkle {
+      position: fixed; width: 6px; height: 6px; border-radius: 50%;
+      pointer-events: none; z-index: 10001;
+      animation: sparkleFly 1s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+  }
+  @keyframes sparkleFly {
+      to { transform: translate(var(--rx), var(--ry)); opacity: 0; }
   }
 
-  .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
-  .animate-slide-up { animation: slideUp 0.6s ease-out forwards; }
-  .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
-  @keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .btn-oscuro-premium::after {
+      content: ''; 
+      position: absolute; 
+      top: -50%; 
+      left: -60%;
+      width: 20%; 
+      height: 200%; 
+      background: rgba(255,255,255,0.1);
+      transform: rotate(30deg);
+      transition: none;
+  }
+  
+  .btn-oscuro-premium:hover::after {
+      left: 130%;
+      transition: left 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+  }
 </style>

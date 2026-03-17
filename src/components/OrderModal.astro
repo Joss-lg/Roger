@@ -1,174 +1,310 @@
 ---
-// OrderModal.astro
+// src/components/OrderModal.astro
 ---
-<div id="order-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 bg-zinc-900/60 backdrop-blur-sm">
-  <div class="bg-white w-full max-w-lg rounded-[2.5rem] p-8 md:p-10 shadow-2xl overflow-y-auto max-h-[90vh] relative border border-zinc-100">
+
+<button id="floating-cart-btn" class="fixed bottom-6 right-6 w-14 h-14 bg-[#16a34a] text-white rounded-full shadow-[0_10px_25px_rgba(22,163,74,0.4)] z-[90] hover:scale-110 hover:bg-[#15803d] transition-all duration-300 flex items-center justify-center group hidden border-2 border-white/20">
+  <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+  <span id="floating-cart-count" class="absolute -top-1 -right-1 bg-zinc-900 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-zinc-900 shadow-md">0</span>
+</button>
+
+<div id="order-modal-backdrop" class="fixed inset-0 z-[1000] hidden bg-zinc-900/60 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+  
+  <aside id="order-sidebar" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl transform translate-x-full transition-transform duration-500 cubic-bezier(0.19, 1, 0.22, 1) flex flex-col border-l border-zinc-200">
     
-    <button id="close-modal" class="absolute top-8 right-8 text-zinc-400 hover:text-zinc-900 transition-colors">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-    </button>
-
-    <div class="mb-10 flex justify-between items-end">
+    <header class="flex justify-between items-center p-6 border-b border-zinc-100 bg-white shrink-0">
       <div>
-        <span class="text-roger-green font-bold tracking-[0.2em] uppercase text-[10px]">Revisa tu selección</span>
-        <h2 class="text-4xl font-black italic uppercase text-zinc-900 leading-none mt-2">Tu Pedido</h2>
+        <h2 class="text-3xl font-black italic uppercase text-zinc-900 leading-none">Tu Pedido</h2>
+        <p class="text-[7px] text-zinc-400 font-bold uppercase tracking-widest mt-1">
+          Jalapilla, Ver. • 11:00 AM - 10:00 PM
+        </p>
       </div>
-      <button id="clear-cart-btn" class="text-[9px] font-bold text-red-400 hover:text-red-600 uppercase tracking-widest border-b border-red-100 pb-1 transition-all">
-        Limpiar Carrito
-      </button>
-    </div>
-
-    <div class="space-y-4 mb-8">
-      <div id="cart-items-list" class="space-y-4 text-left">
-        </div>
-
-      <div class="mt-8 pt-6 border-t border-dashed border-zinc-200 flex justify-between items-end">
-        <div>
-          <p class="text-[10px] font-black uppercase tracking-widest text-zinc-400">Total a Pagar</p>
-          <p id="pizza-price" class="text-5xl font-black text-zinc-900 leading-none italic mt-1 tracking-tighter">$0.00</p>
-        </div>
-        <div class="text-right flex flex-col items-end">
-          <span class="bg-roger-green/10 text-roger-green text-[10px] font-black px-4 py-1.5 rounded-full uppercase italic leading-none">Cómputo Automático</span>
-        </div>
+      
+      <div class="flex items-center gap-4">
+        <button id="clear-cart-btn" class="text-[9px] font-black text-red-400 hover:text-red-600 uppercase tracking-widest border-b border-transparent hover:border-red-200 transition-all">
+          Limpiar Todo
+        </button>
+        <button id="close-modal" class="text-zinc-400 hover:text-zinc-900 transition-colors p-1">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
       </div>
-    </div>
+    </header>
 
-    <form id="order-form" class="space-y-6">
-      <div class="grid grid-cols-1 gap-4 text-left">
-        <div class="space-y-2">
-          <label class="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-2">Nombre Completo</label>
-          <input type="text" required name="nombre" placeholder="¿A nombre de quién?" class="w-full bg-zinc-50 border border-zinc-100 rounded-2xl p-4 text-zinc-900 focus:bg-white focus:border-roger-green outline-none transition-all" />
-        </div>
-        <div class="space-y-2">
-          <label class="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-2">Dirección de Entrega</label>
-          <input type="text" required name="direccion" placeholder="Calle, número y referencias" class="w-full bg-zinc-50 border border-zinc-100 rounded-2xl p-4 text-zinc-900 focus:bg-white focus:border-roger-green outline-none transition-all" />
-        </div>
-        <div class="space-y-2">
-          <label class="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-2 italic">Notas Extras</label>
-          <textarea name="notas" placeholder="Instrucciones adicionales..." class="w-full bg-zinc-50 border border-zinc-100 rounded-2xl p-4 text-zinc-900 focus:bg-white focus:border-roger-green outline-none transition-all resize-none h-24"></textarea>
-        </div>
+    <form id="order-form" class="flex-grow overflow-y-auto p-6 space-y-6 custom-scrollbar bg-white">
+      
+      <div id="cart-items-list" class="space-y-3">
       </div>
-      <button type="submit" class="w-full bg-roger-green hover:bg-zinc-900 text-white font-black py-6 rounded-[2.2rem] transition-all shadow-xl shadow-roger-green/20 uppercase italic text-sm tracking-[0.2em] mt-4">
-        Confirmar por WhatsApp
-      </button>
+
+      <div id="promo-day-notice" class="hidden bg-emerald-50 border border-emerald-100 p-3 rounded-xl flex items-center gap-3">
+        <span class="text-xl">🧀</span>
+        <p class="text-[9px] font-black text-emerald-700 uppercase tracking-wider">
+          ¡Hoy es Martes/Jueves! Orilla rellena GRATIS en Mediana y Grande.
+        </p>
+      </div>
+
+      <div class="flex justify-between items-end border-t border-zinc-100 pt-6">
+        <span class="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] mb-1">Total a Pagar</span>
+        <span id="pizza-price" class="text-5xl font-black italic text-zinc-900 leading-none tracking-tighter">$0.00</span>
+      </div>
+
+      <div id="checkout-form-elements" class="hidden space-y-6">
+        <div class="space-y-4 pt-4 border-t border-zinc-100">
+          <h3 class="text-2xl font-black italic uppercase text-zinc-900">Finalizar Pedido</h3>
+          
+          <div>
+            <label class="text-[10px] font-bold text-zinc-500 mb-1 block uppercase">Sucursal de Entrega</label>
+            <select required name="sucursal" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-xs font-bold text-zinc-900 outline-none focus:border-[#16a34a] transition-all cursor-pointer">
+              <option value="Jalapilla" selected>Jalapilla (Centro/Hacienda)</option>
+              <option value="Zona Cercana">Zonas Aledañas</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[10px] font-bold text-zinc-500 mb-1 block uppercase">Nombre</label>
+              <input type="text" required name="nombre" placeholder="¿Quién recibe?" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-xs font-bold text-zinc-900 outline-none focus:border-[#16a34a] transition-all" />
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-zinc-500 mb-1 block uppercase">Teléfono</label>
+              <input type="tel" required name="telefono" minlength="10" maxlength="10" pattern="[0-9]{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" placeholder="10 dígitos" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-xs font-bold text-zinc-900 outline-none focus:border-[#16a34a] transition-all" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="text-[10px] font-bold text-zinc-500 mb-1 block uppercase">Forma de Pago</label>
+              <select name="metodo_pago" class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-xs font-bold text-zinc-900 outline-none focus:border-[#16a34a] transition-all cursor-pointer">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Transferencia">Transferencia</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold text-[#16a34a] mb-1 block uppercase italic">¿Con cuánto pagas?</label>
+              <input type="text" name="cambio_de" placeholder="Ej: $500" class="w-full bg-zinc-50 border border-[#16a34a]/30 rounded-xl p-3 text-xs font-bold text-zinc-900 outline-none focus:border-[#16a34a] transition-all" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[10px] font-bold text-zinc-500 mb-1 block uppercase">Dirección Completa</label>
+            <textarea required name="direccion" placeholder="Calle, número, colonia..." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-xs font-bold text-zinc-900 outline-none focus:border-[#16a34a] transition-all h-16 resize-none"></textarea>
+          </div>
+
+          <div>
+            <label class="text-[10px] font-bold text-zinc-500 mb-1 block uppercase">Referencias del Domicilio</label>
+            <input type="text" name="notas" placeholder="Fachada color, entre calles, etc." class="w-full bg-zinc-50 border border-zinc-200 rounded-xl p-3 text-xs font-bold text-zinc-900 outline-none focus:border-[#16a34a] transition-all" />
+          </div>
+        </div>
+
+        <button type="submit" id="checkout-submit-btn" class="w-full bg-zinc-900 text-white font-black py-5 rounded-2xl shadow-[0_15px_30px_rgba(0,0,0,0.15)] hover:shadow-[0_20px_40px_rgba(22,163,74,0.3)] hover:-translate-y-1 border border-zinc-800 transition-all duration-500 uppercase tracking-[0.2em] text-[10px] flex justify-center items-center gap-3 active:scale-95 mt-4 mb-10 shrink-0">
+          Confirmar Pedido
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-[#16a34a]"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+        </button>
+      </div>
+
     </form>
-  </div>
+  </aside>
 </div>
 
 <script is:inline>
-  window.cart = window.cart || [];
+  // RECUPERAR MEMORIA DEL CARRITO
+  window.cart = JSON.parse(localStorage.getItem('roger_cart')) || [];
 
-  const closeModal = () => {
-    document.getElementById('order-modal')?.classList.add('hidden');
-    document.body.style.overflow = 'auto';
+  // SISTEMA GLOBAL DE NOTIFICACIONES (TOAST)
+  window.showToast = function(msg) {
+    let toast = document.getElementById('custom-toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'custom-toast';
+        toast.className = 'fixed bottom-24 right-6 bg-zinc-900 text-white px-6 py-4 rounded-2xl shadow-2xl z-[9999] flex items-center gap-3 transition-all duration-500 opacity-0 translate-y-10 font-bold text-[10px] uppercase tracking-widest border border-zinc-800 pointer-events-none';
+        document.body.appendChild(toast);
+    }
+    toast.innerHTML = `<div class="w-6 h-6 rounded-full bg-[#16a34a]/20 flex items-center justify-center"><svg class="w-4 h-4 text-[#16a34a]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg></div> ${msg}`;
+    toast.classList.remove('opacity-0', 'translate-y-10');
+    setTimeout(() => { toast.classList.add('opacity-0', 'translate-y-10'); }, 3000);
+  }
+
+  const modalBackdrop = document.getElementById('order-modal-backdrop');
+  const sidebar = document.getElementById('order-sidebar');
+  const openBtn = document.getElementById('open-cart'); 
+  const closeBtn = document.getElementById('close-modal');
+  const floatingBtn = document.getElementById('floating-cart-btn');
+
+  const today = new Date().getDay();
+  if (today === 2 || today === 4) {
+      document.getElementById('promo-day-notice')?.classList.remove('hidden');
+  }
+
+  const openModal = () => {
+    modalBackdrop.classList.remove('hidden');
+    setTimeout(() => {
+      modalBackdrop.classList.remove('opacity-0');
+      sidebar.classList.remove('translate-x-full');
+    }, 10);
+    if (typeof window.updateCartUI === 'function') window.updateCartUI();
   };
 
-  document.getElementById('close-modal')?.addEventListener('click', closeModal);
+  openBtn?.addEventListener('click', openModal);
+  floatingBtn?.addEventListener('click', openModal);
+
+  const closeModal = () => {
+    modalBackdrop.classList.add('opacity-0');
+    sidebar.classList.add('translate-x-full');
+    setTimeout(() => modalBackdrop.classList.add('hidden'), 500); 
+  };
+
+  closeBtn?.addEventListener('click', closeModal);
+  modalBackdrop?.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
 
   document.getElementById('clear-cart-btn')?.addEventListener('click', () => {
     if (confirm("¿Deseas vaciar todo tu carrito?")) {
       window.cart = [];
-      closeModal();
+      localStorage.removeItem('roger_cart'); // Borrar memoria
       if (typeof window.updateCartUI === 'function') window.updateCartUI();
     }
   });
 
   window.updateQty = function(index, delta) {
-    if (delta === -1) {
-      window.cart.splice(index, 1);
-    }
-    if (window.cart.length === 0) closeModal();
+    if (delta === -1) window.cart.splice(index, 1);
     if (typeof window.updateCartUI === 'function') window.updateCartUI();
   };
 
   window.updateCartUI = function() {
+    // GUARDAR EN MEMORIA
+    localStorage.setItem('roger_cart', JSON.stringify(window.cart));
+
     const list = document.getElementById('cart-items-list');
     const priceDisplay = document.getElementById('pizza-price');
-    const counter = document.getElementById('cart-counter');
     const navTotal = document.getElementById('cart-total-navbar');
+    const floatCount = document.getElementById('floating-cart-count');
+    const submitBtn = document.getElementById('checkout-submit-btn');
+    const formElements = document.getElementById('checkout-form-elements');
 
     if (!list) return;
 
+    // Actualizar Contador del Botón Flotante
+    if (window.cart.length > 0) {
+        floatingBtn.classList.remove('hidden');
+        if (floatCount) {
+            floatCount.innerText = window.cart.length.toString();
+            floatCount.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 250 });
+        }
+    } else {
+        floatingBtn.classList.add('hidden');
+    }
+
+    // VALIDACIÓN DE HORARIO
+    const now = new Date();
+    const hours = now.getHours();
+    const isClosed = hours < 11 || hours >= 22; // 11 AM a 10 PM
+
     if (window.cart.length === 0) {
-      list.innerHTML = `<p class="text-center text-zinc-400 py-12 font-bold uppercase text-[10px]">Carrito Vacío</p>`;
+      list.innerHTML = `<p class="text-center text-zinc-400 py-12 uppercase text-[10px] font-bold">Tu carrito está vacío</p>`;
       if (priceDisplay) priceDisplay.innerText = "$0.00";
-      if (counter) counter.innerText = "0";
       if (navTotal) navTotal.innerText = "$0.00";
+      if (formElements) formElements.classList.add('hidden'); // Ocultar formulario
       return;
     }
+
+    if (formElements) formElements.classList.remove('hidden'); // Mostrar formulario
 
     let html = "";
     let total = 0;
 
     window.cart.forEach((item, index) => {
       total += (item.precio * item.cantidad);
-      const isEspecial = item.tam === "Especial";
-
-      if (isEspecial) {
-        html += `
-          <div class="flex flex-col bg-zinc-900 text-white p-6 rounded-[2.5rem] mb-3 shadow-xl relative overflow-hidden">
-            <div class="flex justify-between items-start mb-3">
-              <div class="flex-1">
-                <p class="font-black text-[12px] uppercase italic leading-tight">${item.nombre}</p>
-                <div class="flex items-center gap-2 mt-2">
-                  <span class="text-[14px]">🎁</span>
-                  <p class="text-[9px] text-roger-green font-black uppercase tracking-widest italic">${item.regalo || 'Refresco Gratis'}</p>
-                </div>
-              </div>
-              <div class="flex flex-col items-end gap-2">
-                 <p class="font-black italic text-sm">$${item.precio.toFixed(2)}</p>
-                 <button onclick="updateQty(${index}, -1)" class="w-8 h-8 flex items-center justify-center bg-zinc-800 rounded-full text-zinc-500 hover:text-red-400 transition-colors">🗑️</button>
-              </div>
+      html += `
+        <div class="bg-white border border-zinc-100 rounded-2xl overflow-hidden shadow-sm">
+          <div class="bg-zinc-50 px-4 py-3 border-b border-zinc-100 flex justify-between items-center">
+            <span class="text-[8px] font-black uppercase text-zinc-500 tracking-widest">${item.nombre.split(':')[0] || 'ORDEN'}</span>
+            <span class="font-black italic text-zinc-900 text-lg">$${item.precio.toFixed(2)}</span>
+          </div>
+          <div class="p-4 flex justify-between items-center">
+            <div class="flex gap-3 items-center text-left">
+              <div class="w-6 h-6 rounded-full bg-[#16a34a]/10 text-[#16a34a] flex items-center justify-center text-[10px] font-black">${index + 1}</div>
+              <h4 class="text-[11px] font-black text-zinc-900 uppercase italic">${item.nombre.split(':')[1] || item.nombre}</h4>
             </div>
-          </div>`;
-      } else {
-        html += `
-          <div class="flex justify-between items-center bg-zinc-50 p-5 rounded-[2rem] border border-zinc-100 mb-3">
-            <div class="flex-1">
-              <p class="font-black text-zinc-900 text-[11px] uppercase italic">${item.nombre}</p>
-              <p class="text-[9px] text-zinc-400 font-bold uppercase">${item.tam}</p>
-            </div>
-            <div class="flex items-center gap-4">
-              <p class="font-black text-zinc-900 italic text-sm">$${item.precio.toFixed(2)}</p>
-              <button onclick="updateQty(${index}, -1)" class="text-zinc-300 hover:text-red-500 transition-colors">🗑️</button>
-            </div>
-          </div>`;
-      }
+            <button type="button" onclick="window.removeItem(${index})" class="text-zinc-300 hover:text-red-500 transition-colors">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+            </button>
+          </div>
+        </div>`;
     });
 
     list.innerHTML = html;
-    const formattedTotal = `$${total.toFixed(2)}`;
-    if (priceDisplay) priceDisplay.innerText = formattedTotal;
-    if (navTotal) navTotal.innerText = formattedTotal;
-    if (counter) counter.innerText = window.cart.length.toString();
+    priceDisplay.innerText = `$${total.toFixed(2)}`;
+    if (navTotal) navTotal.innerText = `$${total.toFixed(2)}`;
+
+    // Aplicar Estado de Botón según Horario
+    if (submitBtn) {
+        if (isClosed) {
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '1';
+            submitBtn.style.backgroundColor = '#52525b'; // Gris
+            submitBtn.style.borderColor = '#52525b';
+            submitBtn.innerHTML = 'Cerrado (Abrimos a las 11:00 AM)';
+        } else {
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+            submitBtn.style.backgroundColor = '#18181b'; // Negro Original
+            submitBtn.style.borderColor = '#27272a';
+            submitBtn.innerHTML = `
+              Confirmar Pedido
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="text-[#16a34a]"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            `;
+        }
+    }
   };
 
-  // --- LÓGICA DE MENSAJE DE WHATSAPP MEJORADA ---
+  window.removeItem = (index) => { window.cart.splice(index, 1); window.updateCartUI(); };
+
   document.getElementById('order-form')?.addEventListener('submit', (e) => {
     e.preventDefault();
+    const submitBtn = document.getElementById('checkout-submit-btn');
+    
+    // 1. Efecto Visual de Carga (Magia Premium)
+    const textoOriginal = submitBtn.innerHTML;
+    submitBtn.innerHTML = `<svg class="animate-spin h-5 w-5 text-white inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> <span class="ml-2">Procesando ticket...</span>`;
+    submitBtn.disabled = true;
+    submitBtn.classList.add('bg-zinc-700');
+
+    // 2. Preparar los datos
     const formData = new FormData(e.target);
     const total = document.getElementById('pizza-price').innerText;
-    
-    let detallePedido = "";
-    window.cart.forEach((item, index) => {
-        detallePedido += `*${index + 1}. ${item.nombre}*\n`;
-        detallePedido += `   - Tamaño: ${item.tam}\n`;
-        detallePedido += `   - Precio: $${item.precio.toFixed(2)}\n\n`;
-    });
+    let detalle = "";
+    window.cart.forEach((item, i) => { detalle += `*${i+1}. ${item.nombre}* ($${item.precio.toFixed(2)})\n`; });
 
-    const nombre = formData.get('nombre');
-    const direccion = formData.get('direccion');
-    const notas = formData.get('notas') || "Sin notas adicionales";
+    const mensaje = `*🍕 NUEVO PEDIDO - ROGER PIZZAS*\n` +
+                    `🏪 *Sucursal:* ${formData.get('sucursal')}\n` +
+                    `👤 *Cliente:* ${formData.get('nombre')}\n` +
+                    `📱 *Teléfono:* ${formData.get('telefono')}\n` +
+                    `📍 *Dirección:* ${formData.get('direccion')}\n` +
+                    `💳 *Pago:* ${formData.get('metodo_pago')} (Paga con: ${formData.get('cambio_de') || 'Exacto'})\n` +
+                    `📝 *Notas:* ${formData.get('notas') || 'N/A'}\n\n` +
+                    `*ORDEN:*\n${detalle}\n` +
+                    `*TOTAL A PAGAR: ${total}*`;
 
-    const mensaje = `*🍕 NUEVO PEDIDO - ROGER PIZZAS*\n\n` +
-                    `👤 *Cliente:* ${nombre}\n` +
-                    `📍 *Dirección:* ${direccion}\n\n` +
-                    `📝 *DETALLE DEL PEDIDO:*\n${detallePedido}` +
-                    `🗒️ *NOTAS:* _${notas}_\n\n` +
-                    `💰 *TOTAL A PAGAR: ${total}*`;
-
-    const encodedMessage = encodeURIComponent(mensaje);
-    // Cambia el número por el tuyo
-    window.open(`https://wa.me/2721318273?text=${encodedMessage}`, '_blank');
+    // 3. Simular conexión de 1.5 segundos y enviar
+    setTimeout(() => {
+      window.open(`https://wa.me/522721318273?text=${encodeURIComponent(mensaje)}`, '_blank');
+      
+      // Limpiar y restaurar
+      window.cart = [];
+      localStorage.removeItem('roger_cart');
+      window.updateCartUI();
+      closeModal();
+      
+      submitBtn.innerHTML = textoOriginal;
+      submitBtn.classList.remove('bg-zinc-700');
+      
+      if(window.showToast) window.showToast('¡Pedido procesado y enviado!');
+    }, 1500);
   });
+  
+  // Ejecutar update al cargar para revisar memoria
+  if (typeof window.updateCartUI === 'function') window.updateCartUI();
 </script>
+
+<style is:global>
+  .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background-color: #e4e4e7; border-radius: 20px; }
+</style>
